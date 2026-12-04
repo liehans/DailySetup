@@ -1,0 +1,8 @@
+{
+  "name": "today-widget",
+  "productName": "Today Widget",
+  "version": "1.1.0",
+  "description": "A clear desktop widget for Hans's Today planner. Reads and writes tasks in a private GitHub repo.",
+  "main": "main.js",
+  "license": "MIT"
+}

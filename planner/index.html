@@ -197,6 +197,7 @@ details ul{margin-top:8px}details li{padding:6px 0;border-top:1px solid var(--li
     <p class="note" style="margin:8px 0 0">New projects are picked up by every brief, summary and weekly review from the next run. Optional: type #name in a task to file it under a project.</p>
   </details></section>
   <section class="card glass c close"><span class="note" id="closeTxt"></span><button class="btn" id="closeB">Close the day</button></section>
+  <p class="note" id="syncS" style="text-align:center;margin:14px 0 0;font-size:12px"></p>
 </div>
 <div class="flash glass" id="flash"></div>
 
@@ -215,7 +216,7 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 const clone=o=>JSON.parse(JSON.stringify(o));
 const html=document.documentElement;
 
-let db=null,cur=ymd(new Date()),day=null,chk=emptyChk(),unsub=[],loadTimer=null,dayLoaded=false;
+let db=null,cur=ymd(new Date()),day=null,chk=emptyChk(),unsub=[],loadTimer=null,dayLoaded=false,chkLoaded=false,projLoaded=false;
 let desk=null,projects=[],week=null,wchk={done:{}},wkUnsub=[],curWeek='';
 let typing=false,notesTimer=null,showAll=false;
 function emptyChk(){return {done:{},extra:[],notes:'',closedAt:null}}
@@ -236,8 +237,8 @@ function queueSave(path,getBody,onDone){
   (async()=>{do{q.again=false;try{await db.doc(path).set(clone(getBody()));onDone?.(true)}catch(e){console.error(e);onDone?.(false)}}while(q.again);q.busy=false})();
 }
 const busy=p=>Q[p]?.busy||Q[p]?.again;
-function saveChk(){if(!db){flash('Storage not available yet');return}const p='checks/'+cur,snap=chk;queueSave(p,()=>p==='checks/'+cur?chk:snap,ok=>{$('#saved').textContent=ok?'Saved':'Could not save';$('#wMsg').textContent=ok?'Saved':'Could not save';setTimeout(()=>$('#wMsg').textContent='',1500)})}
-function saveProjects(){if(db)queueSave('config/projects',()=>({projects}))}
+function saveChk(){if(!db){flash('Storage not available yet');return}const p='checks/'+cur,snap=chk;queueSave(p,()=>p==='checks/'+cur?chk:snap,ok=>{$('#saved').textContent=ok?'Saved':'Could not save';$('#wMsg').textContent=ok?'Saved':'Could not save';if(ok)kickSync();setTimeout(()=>$('#wMsg').textContent='',1500)})}
+function saveProjects(){if(db)queueSave('config/projects',()=>({projects}),ok=>{if(ok)kickSync()})}
 function saveWchk(){if(db){const p='weekchecks/'+curWeek;queueSave(p,()=>wchk)}}
 
 const pname=id=>projects.find(p=>p.id===id)?.name||'';
@@ -354,12 +355,12 @@ function render(){
 }
 
 function subscribe(){
-  unsub.forEach(f=>f());unsub=[];day=null;chk=emptyChk();dayLoaded=false;render();
+  unsub.forEach(f=>f());unsub=[];day=null;chk=emptyChk();dayLoaded=false;chkLoaded=false;render();
   if(!db)return;
   clearTimeout(loadTimer);
   loadTimer=setTimeout(()=>{if(!dayLoaded){dayLoaded=true;render();$('#s').textContent+=' · data cannot be reached yet'}},10000);
-  unsub.push(db.doc('days/'+cur).onSnapshot(s=>{day=s.exists?s.data():null;if(!s.metadata.fromCache){dayLoaded=true;clearTimeout(loadTimer)}render()},e=>{dayLoaded=true;console.error(e);render()}));
-  unsub.push(db.doc('checks/'+cur).onSnapshot(s=>{if(busy('checks/'+cur)||typing||s.metadata.hasPendingWrites)return;const d=s.exists?s.data():null;chk=d?{...emptyChk(),...clone(d)}:emptyChk();render()},e=>console.error(e)));
+  unsub.push(db.doc('days/'+cur).onSnapshot(s=>{day=s.exists?s.data():null;if(!s.metadata.fromCache){dayLoaded=true;clearTimeout(loadTimer)}render();kickSync()},e=>{dayLoaded=true;console.error(e);render()}));
+  unsub.push(db.doc('checks/'+cur).onSnapshot(s=>{if(busy('checks/'+cur)||typing||s.metadata.hasPendingWrites)return;const d=s.exists?s.data():null;chk=d?{...emptyChk(),...clone(d)}:emptyChk();if(!s.metadata.fromCache)chkLoaded=true;render();kickSync()},e=>console.error(e)));
   const w=isoWeek(cur);
   if(w!==curWeek){
     wkUnsub.forEach(f=>f());wkUnsub=[];curWeek=w;week=null;wchk={done:{}};
@@ -445,10 +446,69 @@ async function tick(){
     if(s.midday)quickAdd();
   }
 }
+/* ---------- sync with the Windows/iPhone widgets via the local today-sync helper (desktop app only) ---------- */
+const SYNC='host:today-sync';
+let mcp=null,syncing=false,syncAgain=false,syncT=null,syncOff=false;
+const stable=v=>Array.isArray(v)?'['+v.map(stable).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}':JSON.stringify(v===undefined?null:v);
+const norm=c=>{const o={...emptyChk(),...(c||{})};o.done={...(o.done||{})};o.extra=Array.isArray(o.extra)?o.extra:[];o.notes=o.notes||'';o.closedAt=o.closedAt||null;return o};
+/* three-way merge: whatever changed on this side since the last sync wins, else take the widget's side */
+function merge3(base,loc,rem){
+  base=norm(base);loc=norm(loc);rem=norm(rem);
+  const pick=(b,l,r)=>stable(l)!==stable(b)?l:r;
+  const out=emptyChk();
+  for(const k of new Set([...Object.keys(base.done),...Object.keys(loc.done),...Object.keys(rem.done)]))if(pick(!!base.done[k],!!loc.done[k],!!rem.done[k]))out.done[k]=true;
+  const by=a=>Object.fromEntries(a.map(x=>[x.id,x]));const B=by(base.extra),L=by(loc.extra),R=by(rem.extra);
+  const ids=[...new Set([...loc.extra,...rem.extra].map(x=>x.id))];
+  out.extra=ids.map(id=>pick(B[id]??null,L[id]??null,R[id]??null)).filter(Boolean);
+  const nl=loc.notes!==base.notes,nr=rem.notes!==base.notes;
+  out.notes=!nl?rem.notes:!nr||rem.notes===loc.notes?loc.notes:rem.notes.startsWith(loc.notes)?rem.notes:loc.notes.startsWith(rem.notes)?loc.notes:loc.notes+'\n'+rem.notes;
+  out.closedAt=pick(base.closedAt,loc.closedAt,rem.closedAt);
+  return out;
+}
+function syncMsg(t){const el=$('#syncS');if(el)el.textContent=t}
+function kickSync(){if(!mcp||syncOff)return;clearTimeout(syncT);syncT=setTimeout(syncNow,1500)}
+async function syncNow(){
+  if(!mcp||syncOff)return;
+  if(syncing){syncAgain=true;return}
+  const date=ymd(new Date());
+  if(cur!==date||!dayLoaded||!chkLoaded||!projLoaded||typing||busy('checks/'+cur))return;
+  syncing=true;
+  try{
+    const r=(await mcp.callTool(SYNC,'get_remote',{date},{cache:false})).payload||{};
+    if(cur!==date){syncing=false;return}
+    const key='syncBase-'+date;let base=null;try{base=JSON.parse(ls.get(key)||'null')}catch(e){}
+    const merged=merge3(base,chk,r.checks);
+    if(stable(merged)!==stable(norm(chk))){chk=merged;render();saveChk()}
+    const push={date};
+    if(!r.checks||stable(merged)!==stable(norm(r.checks))){push.checks=merged;push.checksSha=r.checksSha??null}
+    if(day&&stable(day)!==stable(r.day))push.day=day;
+    if(stable({projects})!==stable(r.projects))push.projects={projects};
+    let conflict=false;
+    if(push.checks||push.day||push.projects)conflict=!!(await mcp.callTool(SYNC,'put_remote',push,{cache:false})).payload?.conflict;
+    if(conflict)syncAgain=true;else ls.set(key,JSON.stringify(merged));
+    const t=new Date();syncMsg('Synced with your widgets at '+pad(t.getHours())+':'+pad(t.getMinutes()));
+  }catch(e){
+    console.error('[Today] sync',e);
+    const c=e?.code;
+    if(c==='server_not_connected'){syncMsg('Widget sync needs the Claude desktop app with the today-sync helper running.')}
+    else if(c==='not_in_manifest'||c==='not_granted'||c==='capability_disabled'){syncOff=true;syncMsg('Widget sync is not allowed here.')}
+    else if(c==='cancelled'||c==='approval_required'){syncMsg('Widget sync is waiting for your approval.')}
+    else if(c==='tool_error'){syncMsg('Widget sync: '+String(e.message||'GitHub error').slice(0,90))}
+    else syncMsg('Widget sync will retry.');
+  }
+  syncing=false;
+  if(syncAgain){syncAgain=false;kickSync()}
+}
+(async()=>{
+  try{mcp=await claude.use('mcp')}catch(e){mcp=null}
+  if(!mcp)return;
+  kickSync();setInterval(syncNow,60000);
+})();
+
 (async()=>{
   try{db=await claude.use('db')}catch(e){db=null}
   if(!db){dayLoaded=true;render();$('#s').textContent='Open this from Claude while signed in to see your data.';return}
-  db.doc('config/projects').onSnapshot(s=>{if(busy('config/projects')||s.metadata.hasPendingWrites)return;const d=s.exists?s.data():null;projects=Array.isArray(d?.projects)?clone(d.projects):[];render()},e=>console.error(e));
+  db.doc('config/projects').onSnapshot(s=>{if(busy('config/projects')||s.metadata.hasPendingWrites)return;const d=s.exists?s.data():null;projects=Array.isArray(d?.projects)?clone(d.projects):[];if(!s.metadata.fromCache)projLoaded=true;render();kickSync()},e=>console.error(e));
   subscribe();
 })();
 (async()=>{

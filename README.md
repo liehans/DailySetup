@@ -9,6 +9,19 @@ A personal daily planner made of four parts that share one set of data:
 | **Windows widget** | Mentioned in the iPhone script, not found among the artifacts | Reads/writes the same `today-widget` repo. |
 | **Claude scheduled tasks** | Claude (cloud) | Writes the morning brief, evening summary and weekly review into the day files. |
 
+## Sync between the planner and the widgets
+The planner keeps its data in its own Claude database, and artifact pages can't reach GitHub. So when the planner is open in the **Claude desktop app**, it syncs through a small local helper, [`sync-helper/today-sync.js`](sync-helper/today-sync.js):
+
+- Every minute, and a moment after any change, the planner calls the helper.
+  - `get_remote` reads the widgets' ticks and notes. It's read-only.
+  - `put_remote` writes the day plan, merged ticks and notes, and projects to the `today-widget` repo, but only when something changed.
+- Ticks and notes are merged three ways: whatever changed on one side since the last sync wins, and notes edited on both sides are both kept.
+- The helper reuses the Windows widget's settings (`%APPDATA%\Today Widget\config.json`), so the GitHub token stays in one place and never reaches the page.
+- It's registered in the Claude desktop app's `claude_desktop_config.json` under `mcpServers.today-sync`. The Claude desktop app must be restarted after registering it.
+- Uses no Claude usage. While the planner is closed, the widgets keep working on their own, and both sides catch up when the planner opens again.
+
+The Windows widget ([`windows/`](windows/)) loads its screen from `app/index.html` in the `today-widget` repo, so screen fixes ship by updating that file. Then use tray → **Check for updates**.
+
 ## Data
 
 ### GitHub repo `today-widget` (private, branch `main`)

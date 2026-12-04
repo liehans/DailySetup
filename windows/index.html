@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>Today</title>
+<style>
+:root{color-scheme:dark;--ink:#fff;--mute:rgba(255,255,255,.6);--acc:#ff6b4d;--line:rgba(255,255,255,.09);--chip:rgba(255,255,255,.08);--edge:rgba(255,255,255,.14)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;background:transparent;overflow:hidden}
+body{color:var(--ink);font:14px/1.45 "Segoe UI Variable Text","Segoe UI",-apple-system,system-ui,sans-serif;text-shadow:0 1px 6px rgba(0,0,0,.35);user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#W{margin:8px;border-radius:22px;padding:14px 15px 10px;display:flex;flex-direction:column;gap:9px;background:rgba(14,14,18,.34);border:1px solid rgba(255,255,255,.16)}
+.wh{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.clock{font-size:36px;font-weight:300;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums;font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
+.wdate{color:var(--mute);font-size:12px;margin-top:4px;font-weight:500}
+.ring{position:relative;width:46px;height:46px;flex:none}.ring svg{width:46px;height:46px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:6}.ring .bgc{stroke:rgba(255,255,255,.16)}.ring .fg{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset .5s}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.next{border-radius:13px;padding:7px 10px;background:var(--chip);border:1px solid var(--edge);display:flex;gap:10px;align-items:center;animation:fi .28s ease both}
+.next .t{font-variant-numeric:tabular-nums;font-weight:600;font-size:12px;color:var(--acc);white-space:nowrap}
+.next .n{flex:1;font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.next .n small{display:block;font-weight:400;color:var(--mute);font-size:11px}
+.pill{text-decoration:none;border:0;border-radius:999px;padding:5px 11px;background:var(--acc);color:#fff;font-size:12px;font-weight:600;text-shadow:none}
+.wl{max-height:300px;overflow:auto;margin:0 -4px;padding:0 4px;scrollbar-width:thin}
+.wl h4{margin:6px 0 2px;font-size:11px;font-weight:600;color:var(--mute)}
+.wt{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px;animation:fi .28s ease both}
+.wt:last-child{border-bottom:0}
+.ck{appearance:none;flex:none;width:18px;height:18px;margin:1px 0 0;border-radius:50%;border:1.8px solid var(--mute);cursor:pointer;display:grid;place-items:center;transition:background .15s,border-color .15s}
+.ck:checked{background:var(--acc);border-color:var(--acc)}.ck:checked::after{content:"";width:4px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.wt label{flex:1;cursor:pointer}.wt.done label{color:var(--mute);text-decoration:line-through}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:6px;vertical-align:2px}
+.more{border:0;background:none;color:var(--mute);font-size:12px;padding:4px 0;text-shadow:inherit}
+.note{color:var(--mute);font-size:13px;margin:6px 0}
+.qa{display:flex;gap:8px;align-items:center;border-radius:14px;padding:3px 3px 3px 12px;background:var(--chip);border:1px solid var(--edge)}
+.qa input{flex:1;border:0;background:transparent;font:inherit;font-size:13px;color:inherit;padding:6px 0;outline:none;user-select:text}
+.qa input::placeholder{color:var(--mute)}
+.round{width:30px;height:30px;border-radius:50%;border:0;display:grid;place-items:center;flex:none;background:var(--acc);color:#fff}
+.wbar{display:flex;justify-content:space-between;align-items:center;gap:8px;height:30px;opacity:0;transition:opacity .25s}
+#W:hover .wbar,#W:focus-within .wbar{opacity:1}
+.wbar .g{display:flex;gap:6px}
+.ghostb{width:30px;height:30px;border-radius:50%;border:1px solid var(--edge);background:var(--chip);display:grid;place-items:center}
+.ghostb.on{color:var(--acc);border-color:var(--acc)}
+.st{font-size:11px;color:var(--mute);text-align:center;flex:1}
+.wnote{display:none}.wnote.on{display:block}
+.wnote textarea{width:100%;min-height:76px;border-radius:12px;border:1px solid var(--edge);background:var(--chip);color:inherit;font:inherit;font-size:13px;padding:8px 10px;resize:none;user-select:text}
+.set{display:flex;flex-direction:column;gap:8px}
+.set label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+.set input{font:inherit;font-size:13px;color:#fff;background:var(--chip);border:1px solid var(--edge);border-radius:10px;padding:7px 10px;user-select:text}
+.set p{margin:0;font-size:12px;color:var(--mute)}
+.btn{border:0;border-radius:11px;padding:8px 14px;background:var(--acc);color:#fff;font-weight:600;text-shadow:none}
+.btn.ghost{background:var(--chip);border:1px solid var(--edge)}
+.err{color:#ffb4a3;font-size:12px}
+.chip{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:600;color:var(--acc);margin-bottom:4px}
+.chip button{border:0;background:none;color:var(--mute);font-size:16px;padding:0 4px}
+.pr{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;background:none;text-align:left;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px;text-shadow:inherit}
+.pr span:last-child{color:var(--mute);font-variant-numeric:tabular-nums}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section id="W">
+  <div class="wh">
+    <div><div class="clock" id="clock">--:--</div><div class="wdate" id="date"></div></div>
+    <div class="ring" title="Tasks done"><svg viewBox="0 0 64 64"><circle class="bgc" cx="32" cy="32" r="27"/><circle class="fg" id="ring" cx="32" cy="32" r="27" stroke-dasharray="169.6" stroke-dashoffset="169.6"/></svg><b id="ringT">0/0</b></div>
+  </div>
+
+  <div id="main">
+    <div class="chip" id="filt" hidden></div>
+    <div class="next" id="next" hidden></div>
+    <div class="wl" id="list"></div>
+    <div class="wnote" id="noteBox"><textarea id="note" placeholder="Notes, findings, problems, promises… (any language)" aria-label="Notes"></textarea></div>
+  </div>
+
+  <form class="set" id="settings" hidden>
+    <p>Connect the private GitHub repo that holds your Today data. The token stays on this laptop.</p>
+    <label>GitHub username <input id="sOwner" autocomplete="off" spellcheck="false"></label>
+    <label>Repository name <input id="sRepo" autocomplete="off" spellcheck="false" placeholder="today-widget"></label>
+    <label>Fine-grained token (Contents: read and write, this repo only) <input id="sToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn ghost" id="sCancel">Cancel</button><button class="btn" type="submit">Connect</button></div>
+    <div class="err" id="sErr"></div>
+  </form>
+
+  <form class="qa" id="add"><input id="addT" placeholder="Add a task…" aria-label="Add a task" autocomplete="off"><button class="round" type="submit" aria-label="Add"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></form>
+
+  <div class="wbar">
+    <div class="g">
+      <button class="ghostb" id="noteB" title="Notes" aria-label="Notes"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></button>
+      <button class="ghostb" id="projB" title="Projects" aria-label="Projects"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+      <button class="ghostb" id="setB" title="Settings" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.4-.9-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.4-.9a7 7 0 0 0 2 1.2l.4 2.6h4l.4-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg></button>
+    </div>
+    <span class="st" id="st"></span>
+    <div class="g">
+      <a class="ghostb" id="fullB" href="https://claude.ai/artifact/HGQdrwkGdgDDhJ3HRcgra1" target="_blank" rel="noopener" title="Open full planner" aria-label="Open full planner" style="color:inherit"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></a>
+      <button class="ghostb" id="closeB" title="Close the day" aria-label="Close the day"><svg class="i" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></svg></button>
+      <button class="ghostb" id="hideB" title="Hide (tray icon brings it back)" aria-label="Hide"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const b64e=s=>btoa(unescape(encodeURIComponent(s)));
+const b64d=s=>decodeURIComponent(escape(atob(String(s).replace(/\s/g,''))));
+const safeUrl=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
+const toMin=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?(+m[1])*60+(+m[2]):null};
+const ft=e=>e.focus?String(e.title||'').replace(/^focus\s*[:·-]\s*/i,''):e.title;
+
+let cfg={branch:'main'},today=ymd(new Date()),day=null,chk=empty(),projects=[],showAll=false,lastSync=0,err='',filter='',showProj=false;
+function empty(){return {done:{},extra:[],notes:'',closedAt:null}}
+
+/* ---------- GitHub contents store ---------- */
+const store={};
+async function load(path,force){
+  const s=store[path];
+  const r=await window.today.gh({apiPath:'contents/'+path+'?ref='+encodeURIComponent(cfg.branch||'main'),etag:force?null:s?.etag});
+  if(r.status===304)return s?.data??null;
+  if(r.status===404){store[path]={sha:null,etag:null,data:null};return null}
+  if(r.status===200&&r.json?.content!==undefined){const data=JSON.parse(b64d(r.json.content)||'null');store[path]={sha:r.json.sha,etag:r.etag,data};return data}
+  throw new Error(r.error||('GitHub '+r.status+(r.json?.message?': '+r.json.message:'')));
+}
+/* checks are written as a queue of small operations re-applied on top of the latest remote copy */
+let ops=[],flushing=false;
+function op(fn){fn(chk);ops.push(fn);render();flush()}
+async function flush(){
+  if(flushing||!ops.length)return;flushing=true;
+  const path='data/checks/'+today+'.json';
+  try{
+    for(let attempt=0;attempt<4&&ops.length;attempt++){
+      const pending=ops.slice();
+      const base=attempt===0&&store[path]?.data!==undefined?(store[path].data||empty()):(await load(path,true)||empty());
+      let next=JSON.parse(JSON.stringify({...empty(),...base}));pending.forEach(f=>f(next));
+      const body={message:'widget: update '+today,content:b64e(JSON.stringify(next,null,2)),branch:cfg.branch||'main'};
+      if(store[path]?.sha)body.sha=store[path].sha;
+      const r=await window.today.gh({method:'PUT',apiPath:'contents/'+path,body});
+      if(r.status===200||r.status===201){store[path]={sha:r.json.content.sha,etag:null,data:next};ops=ops.slice(pending.length);if(!ops.length)chk=next;err='';lastSync=Date.now();break}
+      if(r.status!==409&&r.status!==422){err=r.status===404||r.status===403?'Not saved: check repo name/token in settings':r.status===401?'Not saved: token expired or wrong':'Could not save ('+r.status+')';break}
+    }
+  }catch(e){err='Offline, will retry';console.error(e)}
+  flushing=false;render();
+  if(ops.length)setTimeout(flush,15000);
+}
+async function sync(force){
+  if(!cfg.owner||!cfg.hasToken){showSettings(true);return}
+  today=ymd(new Date());
+  try{
+    const [d,c,p]=await Promise.all([load('data/days/'+today+'.json',force),load('data/checks/'+today+'.json',force),load('data/projects.json',force)]);
+    day=d;if(!ops.length&&!typing)chk={...empty(),...(c||{})};projects=Array.isArray(p?.projects)?p.projects:[];
+    err='';lastSync=Date.now();
+  }catch(e){err=String(e.message||e).slice(0,80)}
+  render();
+}
+
+/* ---------- render ---------- */
+const pname=id=>projects.find(p=>p.id===id)?.name||'';
+function tasks(){
+  const base=Array.isArray(day?.tasks)?day.tasks:[];
+  return [...base.map(t=>({...t,done:!!chk.done?.[t.id]})),...(chk.extra||[]).map(t=>({...t,done:!!t.done,extra:true}))];
+}
+function render(){
+  const now=new Date();
+  $('#clock').textContent=pad(now.getHours())+':'+pad(now.getMinutes());
+  $('#date').textContent=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'});
+  const ts=tasks(),n=ts.filter(t=>t.done).length,C=169.6;
+  $('#ring').setAttribute('stroke-dashoffset',ts.length?C*(1-n/ts.length):C);
+  $('#ringT').textContent=`${n}/${ts.length}`;
+  const sc=Array.isArray(day?.brief?.schedule)?day.brief.schedule:[];
+  const mins=now.getHours()*60+now.getMinutes();
+  const nx=sc.map(e=>({...e,m:toMin(e.time)})).filter(e=>e.m!==null&&e.m+30>=mins).sort((a,b)=>a.m-b.m)[0];
+  const nb=$('#next');
+  if(nx){const d=nx.m-mins,u=safeUrl(nx.link);nb.hidden=false;
+    nb.innerHTML=`<span class="t">${esc(nx.time)}</span><span class="n">${nx.focus?'Focus · ':''}${esc(ft(nx))}<small>${d>0?(d>=60?`in ${Math.floor(d/60)}h ${d%60}m`:`in ${d} min`):'now'}${nx.place?' · '+esc(nx.place):''}</small></span>${u?`<a class="pill" href="${esc(u)}" target="_blank">Join</a>`:''}`}
+  else nb.hidden=true;
+  const fb=$('#filt');
+  if(filter&&pname(filter)){fb.hidden=false;fb.innerHTML=`<span>${esc(pname(filter))}</span><button id="clearF" aria-label="Show all tasks">×</button>`}else{fb.hidden=true;filter=''}
+  if(showProj){
+    const act=projects.filter(p=>!p.archived);
+    const cnt=id=>ts.filter(t=>!t.done&&t.project===id).length;
+    $('#list').innerHTML=`<button class="pr" data-p=""><span>All tasks</span><span>${ts.filter(t=>!t.done).length}</span></button>`+act.map(p=>`<button class="pr" data-p="${esc(p.id)}"><span>${esc(p.name)}</span><span>${cnt(p.id)}</span></button>`).join('')+(act.length?'':'<p class="note">No projects yet. Add them in the full planner.</p>');
+    $('#projB').classList.add('on');
+    requestAnimationFrame(()=>window.today.resize(Math.ceil($('#W').getBoundingClientRect().height)+16));
+    return;
+  }
+  $('#projB').classList.toggle('on',!!filter);
+  const shown=filter?ts.filter(t=>t.project===filter):ts;
+  const open=shown.filter(t=>!t.done).sort((a,b)=>(b.important?1:0)-(a.important?1:0)),done=shown.filter(t=>t.done);
+  const lim=showAll?99:5;
+  let h='';
+  if(!cfg.owner||!cfg.hasToken)h='<p class="note">Not connected yet.</p>';
+  else if(!lastSync&&!err)h='<p class="note">Loading…</p>';
+  else if(!ts.length)h='<p class="note">Nothing yet. Add something below, or wait for the 07:47 brief.</p>';
+  else if(!open.length)h=`<p class="note">All ${ts.length} done. Nice work.</p>`;
+  h+=open.slice(0,lim).map(t=>row(t)).join('');
+  if(open.length>lim)h+=`<button class="more" id="more">+${open.length-lim} more</button>`;
+  else if(done.length)h+=`<button class="more" id="more">${showAll?'Hide done':'Show done ('+done.length+')'}</button>`;
+  if(showAll&&done.length)h+='<h4>Done</h4>'+done.map(t=>row(t)).join('');
+  $('#list').innerHTML=h;
+  if(document.activeElement!==$('#note'))$('#note').value=chk.notes||'';
+  $('#closeB').classList.toggle('on',!!chk.closedAt);
+  const ago=lastSync?Math.round((Date.now()-lastSync)/60000):null;
+  $('#st').textContent=err||(ops.length?'Saving…':ago===null?'':ago<1?'Synced just now':`Synced ${ago} min ago`);
+  requestAnimationFrame(()=>window.today.resize(Math.ceil($('#W').getBoundingClientRect().height)+16));
+}
+function row(t){
+  return `<div class="wt${t.done?' done':''}"><input class="ck" type="checkbox" id="c_${esc(t.id)}" data-id="${esc(t.id)}" data-x="${t.extra?1:''}"${t.done?' checked':''}><label for="c_${esc(t.id)}" title="${esc([pname(t.project),t.detail].filter(Boolean).join(' · '))}">${t.important&&!t.done?'<span class="dot"></span>':''}${esc(t.text)}</label></div>`;
+}
+
+/* ---------- actions ---------- */
+$('#list').addEventListener('change',e=>{
+  const c=e.target.closest('input[data-id]');if(!c)return;
+  const id=c.dataset.id,x=!!c.dataset.x,on=c.checked;
+  setTimeout(()=>op(k=>{if(x)k.extra=(k.extra||[]).map(t=>t.id===id?{...t,done:on}:t);else{k.done={...(k.done||{})};if(on)k.done[id]=true;else delete k.done[id]}}),180);
+});
+$('#list').addEventListener('click',e=>{if(e.target.closest('#more')){showAll=!showAll;render()}const p=e.target.closest('[data-p]');if(p){filter=p.dataset.p;showProj=false;render()}});
+$('#filt').addEventListener('click',e=>{if(e.target.closest('#clearF')){filter='';render()}});
+$('#projB').onclick=()=>{showProj=!showProj;render()};
+$('#add').addEventListener('submit',e=>{
+  e.preventDefault();let text=$('#addT').value.trim();if(!text)return;$('#addT').value='';
+  let proj=filter||'';
+  text=text.replace(/(^|\s)#([\w-]+)/g,(m,s,tag)=>{const t=tag.toLowerCase().replace(/[^a-z0-9]/g,'');const hit=projects.find(p=>!p.archived&&(p.id===tag.toLowerCase()||p.name.toLowerCase().replace(/[^a-z0-9]+/g,'').startsWith(t)));if(hit&&!proj){proj=hit.id;return s}return m}).trim();
+  if(!text)return;
+  const t={id:'x'+Date.now().toString(36),text,done:false};if(proj)t.project=proj;
+  op(k=>{k.extra=[...(k.extra||[]),t]});
+});
+let typing=false,noteTimer=null;
+$('#note').addEventListener('input',()=>{typing=true;const v=$('#note').value;clearTimeout(noteTimer);noteTimer=setTimeout(()=>{typing=false;op(k=>{k.notes=v})},1200)});
+$('#noteB').onclick=()=>{const on=$('#noteBox').classList.toggle('on');$('#noteB').classList.toggle('on',on);if(on)$('#note').focus();render()};
+$('#closeB').onclick=()=>{const v=chk.closedAt?null:new Date().toISOString();op(k=>{k.closedAt=v})};
+$('#hideB').onclick=()=>window.today.hide();
+$('#setB').onclick=()=>showSettings(true);
+
+function showSettings(on){
+  $('#settings').hidden=!on;$('#main').hidden=on;$('#add').hidden=on;
+  if(on){$('#sOwner').value=cfg.owner||'';$('#sRepo').value=cfg.repo||'today-widget';$('#sToken').value='';$('#sToken').placeholder=cfg.hasToken?'(saved, leave blank to keep)':'github_pat_…';$('#sErr').textContent=''}
+  render();
+}
+$('#sCancel').onclick=()=>{if(cfg.owner&&cfg.hasToken)showSettings(false)};
+$('#settings').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const owner=$('#sOwner').value.trim(),repo=$('#sRepo').value.trim(),token=$('#sToken').value.trim();
+  if(!owner||!repo||(!token&&!cfg.hasToken)){$('#sErr').textContent='Fill in all three fields.';return}
+  await window.today.setCfg({owner,repo,branch:'main',token});
+  $('#sToken').value='';
+  const r=await window.today.gh({apiPath:''});
+  if(r.status===200&&r.json?.permissions?.push!==false){cfg=await window.today.getCfg();showSettings(false);sync(true)}
+  else $('#sErr').textContent=r.status===401?'Token not accepted.':r.status===403?'Token has no access to this repo.':(r.status===404?'Repo not found, or the token is not allowed to open it. Check the repo name and the token\'s repository access.':'Could not reach the repo ('+r.status+').');
+});
+
+window.today.on('focus-add',()=>{showSettings(false);$('#addT').focus()});
+window.today.on('refresh',()=>sync(true));
+window.today.on('open-settings',()=>showSettings(true));
+window.addEventListener('focus',()=>sync(false));
+
+(async()=>{
+  cfg=await window.today.getCfg();
+  render();
+  if(!cfg.owner||!cfg.hasToken)showSettings(true);else sync(true);
+  setInterval(()=>sync(false),90000);
+  setInterval(()=>{if(ymd(new Date())!==today){chk=empty();day=null;sync(true)}else render()},20000);
+})();
+}
+</script>
+</body>
+</html>
