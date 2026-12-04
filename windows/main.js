@@ -119,6 +119,21 @@ ipcMain.handle('gh', async (_e, { method, apiPath, body, etag }) => {
     return { status: r.status, etag: r.headers.get('etag'), json };
   } catch (err) { return { status: 0, error: String(err) }; }
 });
+// Open the Daily Setup planner as its installed Claude desktop app; fall back to the web page.
+const PLANNER_APP_ID = '62f9939dfc1aed04226e88a98e9fb775';
+const PLANNER_URL = 'https://claude.ai/artifact/HGQdrwkGdgDDhJ3HRcgra1';
+ipcMain.on('open-planner', () => {
+  const exe = path.join(process.env.LOCALAPPDATA || '', 'Microsoft', 'WindowsApps', 'Claude_pzs8sxrjxfjjc', 'claude-desktop.exe');
+  if (process.platform === 'win32' && fs.existsSync(exe)) {
+    try {
+      const p = require('child_process').spawn(exe, ['--artifact-app=' + PLANNER_APP_ID], { detached: true, stdio: 'ignore' });
+      p.on('error', () => shell.openExternal(PLANNER_URL));
+      p.unref();
+      return;
+    } catch {}
+  }
+  shell.openExternal(PLANNER_URL);
+});
 ipcMain.on('resize', (_e, h) => { height = Math.max(160, Math.min(760, h)); place(); });
 ipcMain.on('hide', () => win && win.hide());
 

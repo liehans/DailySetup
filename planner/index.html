@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Today</title>
-<script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications","menu-bar","overlay","shortcuts"]}</script>
+<title>Daily Setup</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications","menu-bar","shortcuts"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -95,7 +95,9 @@ html.clear .drag{app-region:no-drag}
 
 /* ---------- full planner ---------- */
 .wrap{max-width:560px;margin:0 auto;padding:16px 16px 40px}
-html.app .wrap header{padding-top:30px}
+/* wide window: two columns of cards; sizes of text and icons stay fixed, only the layout adapts */
+@media(min-width:880px){.wrap{max-width:1120px;column-count:2;column-gap:16px;padding:20px 24px 40px}.wrap>header,.wrap>.top,.wrap>#syncS{column-span:all}.wrap>.card{break-inside:avoid;margin-top:0;margin-bottom:12px}}
+@media(min-width:1500px){.wrap{max-width:1560px;column-count:3}}
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:6px 2px 14px}
 h1{font-size:34px;line-height:1.05;margin:0;font-weight:700;letter-spacing:-.02em}
 .sub{color:var(--mute);font-size:14px;margin-top:4px}
@@ -170,13 +172,13 @@ details ul{margin-top:8px}details li{padding:6px 0;border-top:1px solid var(--li
 
 <!-- ======== FULL PLANNER ======== -->
 <div class="wrap">
-  <header class="drag">
+  <header>
     <div><h1 id="d">Today</h1><div class="sub" id="s">Loading…</div></div>
     <div class="nav"><button class="ib" id="toW" aria-label="Widget view" title="Widget view" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/></svg></button><button class="ib" id="prev" aria-label="Previous day">‹</button><button class="ib" id="today" aria-label="Today">●</button><button class="ib" id="next" aria-label="Next day">›</button></div>
   </header>
 
   <div class="card glass top" id="inst"><span>Install as an app to get the floating glass widget.</span><button class="btn" id="instb">Install</button></div>
-  <div class="card glass top" id="perm"><span>Turn on the clear desktop widget, reminders and the Alt+Shift+T shortcut.</span><button class="btn" id="permb">Turn on</button></div>
+  <div class="card glass top" id="perm"><span>Turn on reminders, the tray icon and the Alt+Shift+T shortcut.</span><button class="btn" id="permb">Turn on</button></div>
 
   <section class="card glass c">
     <h2><span>Tasks</span><span id="cnt"></span></h2>
@@ -224,7 +226,8 @@ function flash(t){const f=$('#flash');f.textContent=t;f.classList.add('on');clea
 
 /* view: widget by default in the desktop app, or with #widget on the web */
 let mode=location.hash==='#widget'?'widget':'full';
-function setMode(m,resize,user){mode=m;html.classList.toggle('widget',m==='widget');if(user)ls.set('viewMode',m);if(resize&&desk?.window){fit.last=0;if(m==='widget'&&html.classList.contains('frameless'))requestAnimationFrame(fit);else desk.window.place(m==='widget'?{anchor:'top_right',margin:24,width:320,height:520}:{anchor:'top_right',margin:24,width:460,height:820}).catch(()=>{})}render()}
+/* in the desktop app the window keeps whatever size and place you give it; the compact view is only for #widget on the web */
+function setMode(m,resize,user){if(desk)m='full';mode=m;html.classList.toggle('widget',m==='widget');if(user)ls.set('viewMode',m);render()}
 function fit(){if(!desk?.window||mode!=='widget'||!html.classList.contains('frameless'))return;const h=Math.min(720,Math.max(220,Math.ceil($('#W').getBoundingClientRect().height)+16));if(Math.abs(h-(fit.last||0))<3)return;fit.last=h;desk.window.place({anchor:'top_right',margin:20,width:320,height:h}).catch(()=>{})}
 setMode(mode);
 
@@ -426,11 +429,11 @@ async function updateTray(left){
   if(!desk?.tray||updateTray.off||updateTray.last===left)return;
   updateTray.last=left;
   try{if(await desk.permissions.state('menu-bar')!=='granted')return;
-    await desk.tray.set({icon:drawIcon(36,true),title:left?String(left):'',toolTip:left?`${left} tasks left`:'Today',
-      menu:[{label:'Show widget',click:()=>{setMode('widget',true);desk.window.show()}},{label:'Quick add…',click:quickAdd},{label:'Open full planner',click:()=>{setMode('full',true);desk.window.show()}},{type:'separator'},{label:'Check in now',click:()=>{go(ymd(new Date()));setMode('full',true);desk.window.show();document.body.classList.add('checkin')}}]})}
+    await desk.tray.set({icon:drawIcon(36,true),title:left?String(left):'',toolTip:left?`Daily Setup · ${left} tasks left`:'Daily Setup',
+      menu:[{label:'Open Daily Setup',click:()=>{setMode('full');desk.window.show()}},{label:'Quick add…',click:quickAdd},{type:'separator'},{label:'Check in now',click:()=>{go(ymd(new Date()));setMode('full',true);desk.window.show();document.body.classList.add('checkin')}}]})}
   catch(e){updateTray.off=true;console.error(e)}
 }
-function quickAdd(){if(cur!==ymd(new Date()))go(ymd(new Date()));setMode('widget',true);desk?.window.show().catch(()=>{});setTimeout(()=>$('#wAddT').focus(),250)}
+function quickAdd(){if(cur!==ymd(new Date()))go(ymd(new Date()));if(desk){setMode('full');desk.window.show().catch(()=>{});setTimeout(()=>{const a=$('#addt');a.scrollIntoView({block:'center'});a.focus()},250)}else{setMode('widget');setTimeout(()=>$('#wAddT').focus(),250)}}
 const SLOTS=[{at:'07:55',msg:'Your morning brief is ready.',need:'brief'},{at:'14:00',msg:'Midday check: anything to add for today or the coming days?',midday:true},{at:'20:05',msg:'Your end-of-day summary is ready.',need:'evening'},{at:'22:00',msg:'Night check-in: tick what is done and add notes.',checkin:true}];
 async function tick(){
   if(!desk?.notification)return;
@@ -521,53 +524,39 @@ async function syncNow(){
     }
     return;
   }
-  desk=d;html.classList.add('app');$('#toW').hidden=false;
+  desk=d;html.classList.add('app','solid');
   d.app.dock.setIcon(drawIcon(256)).catch(console.error);
-  const plat=await d.os.platform().catch(()=>'win32');
-  const ALL=['notifications','menu-bar','overlay','shortcuts'];
+  /* Daily Setup is an ordinary app window: title bar, move it, resize it, minimize it.
+     The clear corner preview is the separate Windows widget, which syncs with this app. */
+  const ALL=['notifications','menu-bar','shortcuts'];
   const ps=await d.permissions.state().catch(()=>({}));
-  const glass=ps.overlay==='granted';
-  const pin=ls.get('pin')==='1';
-  const mac=plat==='darwin';
-  let opts;
-  if(glass){
-    /* clear, frameless desktop widget: no title bar, no box, sits where you drag it */
-    opts={frame:false,transparent:true,hasShadow:false,movable:false,resizable:false,minimizable:true,maximizable:false,fullscreenable:false,alwaysOnTop:pin,minWidth:300,minHeight:200};
-    html.classList.add('frameless','clear');
-    if(mac)d.window.setVisibleOnAllWorkspaces(true).catch(()=>{});
-  }else{
-    opts={titleBarStyle:'hiddenInset',dragHeight:40,minWidth:320,minHeight:420};
-    if(mac){opts.vibrancy='under-window';opts.visualEffectState='active';html.classList.add('vib')}else html.classList.add('solid');
+  /* setOptions rebuilds and reloads the window whenever the options differ from what it has,
+     so apply them only when they are missing, and never try the same options twice (no reload loop) */
+  const opts={movable:true,resizable:true,minimizable:true,maximizable:true,minWidth:360,minHeight:460};
+  const want=JSON.stringify(opts);
+  const cur0=await d.window.getOptions().catch(()=>null);
+  const has=cur0&&Object.keys(opts).every(k=>cur0.applied?.[k]===opts[k])&&!cur0.applied?.titleBarStyle&&cur0.applied?.frame!==false;
+  if(!has&&ls.get('winOptsTried')!==want){
+    ls.set('winOptsTried',want);
+    const res=await d.window.setOptions(opts).catch(e=>{console.error(e);return null});
+    if(res?.applied==='next_open')flash('Close Daily Setup and open it again to finish switching to a normal window');
   }
-  const res=await d.window.setOptions(opts).catch(e=>{console.error(e);return null});
-  if(glass&&res?.applied==='next_open'){const b=$('#wSetup');b.classList.add('on');b.textContent='Almost done: quit Today and open it again';b.onclick=null}
+  if(!ls.get('normalWin')){ls.set('normalWin','1');d.window.place({anchor:'top_right',margin:24,width:820,height:860}).catch(()=>{})}
   const missing=ALL.filter(k=>ps[k]!=='granted');
-  const setupB=$('#wSetup');
   if(missing.length){
-    setupB.classList.add('on');
-    setupB.textContent=!glass?(ps.overlay==='unavailable'?'Clear mode is blocked on this computer: click for details':ps.overlay==='denied'?'Clear mode was declined: click to turn it on':'Make it a clear desktop widget'):'Allow reminders & shortcut';
-    console.log('[Today] permissions',JSON.stringify(ps));
-    const run=async()=>{
+    console.log('[Daily Setup] permissions',JSON.stringify(ps));
+    $('#permb').onclick=async()=>{
       const st=await d.permissions.state().catch(()=>({}));
-      if(st.overlay==='unavailable'){setupB.textContent='Clear mode unavailable: update the Claude desktop app, or your organization has turned floating widgets off';return}
       if(ALL.some(k=>st[k]==='denied'))await d.permissions.manage().catch(console.error);
       else await d.permissions.request(ALL).catch(console.error);
       const n=await d.permissions.state().catch(()=>({}));
-      if(n.overlay==='granted'&&!glass){location.reload();return}
-      if(ALL.every(k=>n[k]==='granted')){setupB.classList.remove('on');$('#perm').classList.remove('on')}
+      if(ALL.every(k=>n[k]==='granted'))$('#perm').classList.remove('on');
       if(n.shortcuts==='granted')d.globalShortcut.register('Alt+Shift+T',quickAdd).catch(()=>{});
       updateTray.off=false;updateTray.last=undefined;render();
     };
-    setupB.onclick=run;$('#permb').onclick=run;
-    if(missing.some(k=>k==='notifications'||k==='menu-bar'))$('#perm').classList.add('on');
+    $('#perm').classList.add('on');
   }
-  $('#wPin').classList.toggle('on',pin);
-  $('#wPin').title=pin?'Floating above windows (click to sit on the desktop)':'Sitting on the desktop (click to float above windows)';
-  $('#wPin').onclick=()=>{
-    if(!glass){flash('Make it a desktop widget first');return}
-    ls.set('pin',pin?'0':'1');d.window.setOptions({...opts,alwaysOnTop:!pin}).catch(console.error);
-  };
-  setMode(ls.get('viewMode')||'widget',true);
+  setMode('full');
   if(ps.shortcuts==='granted')d.globalShortcut.register('Alt+Shift+T',quickAdd).catch(console.error);
   render();tick();setInterval(tick,30000);
 })();

@@ -94,7 +94,7 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stro
     </div>
     <span class="st" id="st"></span>
     <div class="g">
-      <a class="ghostb" id="fullB" href="https://claude.ai/artifact/HGQdrwkGdgDDhJ3HRcgra1" target="_blank" rel="noopener" title="Open full planner" aria-label="Open full planner" style="color:inherit"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></a>
+      <a class="ghostb" id="fullB" href="https://claude.ai/artifact/HGQdrwkGdgDDhJ3HRcgra1" target="_blank" rel="noopener" title="Open Daily Setup" aria-label="Open Daily Setup" style="color:inherit"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></a>
       <button class="ghostb" id="closeB" title="Close the day" aria-label="Close the day"><svg class="i" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></svg></button>
       <button class="ghostb" id="hideB" title="Hide (tray icon brings it back)" aria-label="Hide"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
     </div>
@@ -159,6 +159,11 @@ async function sync(force){
 }
 
 /* ---------- render ---------- */
+/* only touch the DOM and the window size when something actually changed, so the
+   20-second clock tick does not replay the fade-in on every row or nudge the window */
+const setHTML=(el,h)=>{if(el.__h!==h){el.__h=h;el.innerHTML=h}};
+let lastH=0;
+const fitWin=()=>requestAnimationFrame(()=>{const h=Math.ceil($('#W').getBoundingClientRect().height)+16;if(Math.abs(h-lastH)>1){lastH=h;window.today.resize(h)}});
 const pname=id=>projects.find(p=>p.id===id)?.name||'';
 function tasks(){
   const base=Array.isArray(day?.tasks)?day.tasks:[];
@@ -176,16 +181,16 @@ function render(){
   const nx=sc.map(e=>({...e,m:toMin(e.time)})).filter(e=>e.m!==null&&e.m+30>=mins).sort((a,b)=>a.m-b.m)[0];
   const nb=$('#next');
   if(nx){const d=nx.m-mins,u=safeUrl(nx.link);nb.hidden=false;
-    nb.innerHTML=`<span class="t">${esc(nx.time)}</span><span class="n">${nx.focus?'Focus · ':''}${esc(ft(nx))}<small>${d>0?(d>=60?`in ${Math.floor(d/60)}h ${d%60}m`:`in ${d} min`):'now'}${nx.place?' · '+esc(nx.place):''}</small></span>${u?`<a class="pill" href="${esc(u)}" target="_blank">Join</a>`:''}`}
+    setHTML(nb,`<span class="t">${esc(nx.time)}</span><span class="n">${nx.focus?'Focus · ':''}${esc(ft(nx))}<small>${d>0?(d>=60?`in ${Math.floor(d/60)}h ${d%60}m`:`in ${d} min`):'now'}${nx.place?' · '+esc(nx.place):''}</small></span>${u?`<a class="pill" href="${esc(u)}" target="_blank">Join</a>`:''}`)}
   else nb.hidden=true;
   const fb=$('#filt');
-  if(filter&&pname(filter)){fb.hidden=false;fb.innerHTML=`<span>${esc(pname(filter))}</span><button id="clearF" aria-label="Show all tasks">×</button>`}else{fb.hidden=true;filter=''}
+  if(filter&&pname(filter)){fb.hidden=false;setHTML(fb,`<span>${esc(pname(filter))}</span><button id="clearF" aria-label="Show all tasks">×</button>`)}else{fb.hidden=true;filter=''}
   if(showProj){
     const act=projects.filter(p=>!p.archived);
     const cnt=id=>ts.filter(t=>!t.done&&t.project===id).length;
-    $('#list').innerHTML=`<button class="pr" data-p=""><span>All tasks</span><span>${ts.filter(t=>!t.done).length}</span></button>`+act.map(p=>`<button class="pr" data-p="${esc(p.id)}"><span>${esc(p.name)}</span><span>${cnt(p.id)}</span></button>`).join('')+(act.length?'':'<p class="note">No projects yet. Add them in the full planner.</p>');
+    setHTML($('#list'),`<button class="pr" data-p=""><span>All tasks</span><span>${ts.filter(t=>!t.done).length}</span></button>`+act.map(p=>`<button class="pr" data-p="${esc(p.id)}"><span>${esc(p.name)}</span><span>${cnt(p.id)}</span></button>`).join('')+(act.length?'':'<p class="note">No projects yet. Add them in Daily Setup.</p>'));
     $('#projB').classList.add('on');
-    requestAnimationFrame(()=>window.today.resize(Math.ceil($('#W').getBoundingClientRect().height)+16));
+    fitWin();
     return;
   }
   $('#projB').classList.toggle('on',!!filter);
@@ -201,12 +206,12 @@ function render(){
   if(open.length>lim)h+=`<button class="more" id="more">+${open.length-lim} more</button>`;
   else if(done.length)h+=`<button class="more" id="more">${showAll?'Hide done':'Show done ('+done.length+')'}</button>`;
   if(showAll&&done.length)h+='<h4>Done</h4>'+done.map(t=>row(t)).join('');
-  $('#list').innerHTML=h;
+  setHTML($('#list'),h);
   if(document.activeElement!==$('#note'))$('#note').value=chk.notes||'';
   $('#closeB').classList.toggle('on',!!chk.closedAt);
   const ago=lastSync?Math.round((Date.now()-lastSync)/60000):null;
   $('#st').textContent=err||(ops.length?'Saving…':ago===null?'':ago<1?'Synced just now':`Synced ${ago} min ago`);
-  requestAnimationFrame(()=>window.today.resize(Math.ceil($('#W').getBoundingClientRect().height)+16));
+  fitWin();
 }
 function row(t){
   return `<div class="wt${t.done?' done':''}"><input class="ck" type="checkbox" id="c_${esc(t.id)}" data-id="${esc(t.id)}" data-x="${t.extra?1:''}"${t.done?' checked':''}><label for="c_${esc(t.id)}" title="${esc([pname(t.project),t.detail].filter(Boolean).join(' · '))}">${t.important&&!t.done?'<span class="dot"></span>':''}${esc(t.text)}</label></div>`;
@@ -234,6 +239,7 @@ $('#note').addEventListener('input',()=>{typing=true;const v=$('#note').value;cl
 $('#noteB').onclick=()=>{const on=$('#noteBox').classList.toggle('on');$('#noteB').classList.toggle('on',on);if(on)$('#note').focus();render()};
 $('#closeB').onclick=()=>{const v=chk.closedAt?null:new Date().toISOString();op(k=>{k.closedAt=v})};
 $('#hideB').onclick=()=>window.today.hide();
+$('#fullB').onclick=e=>{if(window.today.openPlanner){e.preventDefault();window.today.openPlanner()}};
 $('#setB').onclick=()=>showSettings(true);
 
 function showSettings(on){

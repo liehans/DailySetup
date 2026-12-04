@@ -6,5 +6,6 @@ contextBridge.exposeInMainWorld('today', {
   gh: (req) => ipcRenderer.invoke('gh', req),
   resize: (h) => ipcRenderer.send('resize', h),
   hide: () => ipcRenderer.send('hide'),
+  openPlanner: () => ipcRenderer.send('open-planner'),
   on: (ch, fn) => { if (['focus-add', 'refresh', 'open-settings'].includes(ch)) ipcRenderer.on(ch, () => fn()); }
 });

@@ -1,13 +1,13 @@
-# DailySetup — "Today" planner
+# DailySetup — "Daily Setup" planner
 
 A personal daily planner made of four parts that share one set of data:
 
 | Part | Where it lives | What it does |
 |---|---|---|
-| **Today planner** (desktop / web) | [`planner/index.html`](planner/index.html) (source: https://claude.ai/artifact/HGQdrwkGdgDDhJ3HRcgra1) | Frosted-glass desktop widget + full planner. Runs as a Claude desktop app on Mac/Windows. |
+| **Daily Setup** planner (desktop / web) | [`planner/index.html`](planner/index.html) (source: https://claude.ai/artifact/HGQdrwkGdgDDhJ3HRcgra1) | The full planner. Installed as a normal, resizable Claude desktop app named Daily Setup (one to three columns depending on window width). Keeps the timed pop-ups. |
 | **iPhone widget** | [`iphone/Today-iPhone.js`](iphone/Today-iPhone.js) (source: https://claude.ai/artifact/EWiL5XwDqVv86d37Cxeyd1) | Scriptable script for home-screen and lock-screen widgets plus a tap-to-open checklist. |
-| **Windows widget** | Mentioned in the iPhone script, not found among the artifacts | Reads/writes the same `today-widget` repo. |
-| **Claude scheduled tasks** | Claude (cloud) | Writes the morning brief, evening summary and weekly review into the day files. |
+| **Windows widget** | [`windows/`](windows/) (Electron) | Clear corner preview. Reads/writes the same `today-widget` repo. Its ⤢ button opens the Daily Setup app. |
+| **Claude scheduled tasks** | Claude (cloud) | Write the morning brief, sweeps, evening summary and weekly review into the planner database. Daily Setup then forwards them to GitHub (the cloud tasks cannot reach the private repo themselves). |
 
 ## Sync between the planner and the widgets
 The planner keeps its data in its own Claude database, and artifact pages can't reach GitHub. So when the planner is open in the **Claude desktop app**, it syncs through a small local helper, [`sync-helper/today-sync.js`](sync-helper/today-sync.js):
@@ -37,7 +37,7 @@ Used by the iPhone widget (and the Windows widget / scheduled tasks):
 The planner artifact stores the same shapes in its own database (`claude.use('db')`):
 `days/<date>`, `checks/<date>`, `weeks/<YYYY-Www>`, `weekchecks/<YYYY-Www>`, `config/projects`.
 
-> ⚠️ The planner reads its artifact database, while the iPhone script reads the GitHub repo. Whatever syncs the two (likely the scheduled tasks) is not described in either artifact.
+> The planner database and the GitHub repo are kept in step by Daily Setup through the local helper (see Sync above).
 
 ### Shapes
 - **Task**: `{ id, text, done, important?, project?, detail?, source?, carriedDays? }`.
