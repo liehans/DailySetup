@@ -346,6 +346,7 @@ $('#fullB').onclick=()=>window.today.openPlanner();
 $('#setB').onclick=()=>showSettings(true);
 
 function showSettings(on){
+  if(on&&!$('#settings').hidden)return; // already open: keep what is being typed
   $('#settings').hidden=!on;$('#main').hidden=on;$('#add').hidden=on;
   if(on){$('#sUrl').value=cfg.hubUrl||'';$('#sKey').value='';$('#sKey').placeholder=cfg.hasHub?'(saved, leave blank to keep)':'From the Sheet\'s "setup" tab';
     $('#sOwner').value=cfg.owner||'';$('#sRepo').value=cfg.repo||'today-widget';$('#sToken').value='';$('#sToken').placeholder=cfg.hasToken?'(saved, leave blank to keep)':'github_pat_…';$('#sErr').textContent=''}
