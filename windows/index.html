@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:">
-<title>Today</title>
+<title>Daily Setup</title>
 <style>
 :root{color-scheme:dark;--ink:#fff;--mute:rgba(255,255,255,.6);--acc:#ff6b4d;--line:rgba(255,255,255,.09);--chip:rgba(255,255,255,.08);--edge:rgba(255,255,255,.14)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -13,6 +13,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #W{margin:8px;border-radius:22px;padding:14px 15px 10px;display:flex;flex-direction:column;gap:9px;background:rgba(14,14,18,.34);border:1px solid rgba(255,255,255,.16)}
+body.pop #W{background:rgba(14,14,18,.78);border-color:rgba(255,107,77,.55)}
 .wh{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .clock{font-size:36px;font-weight:300;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums;font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
 .wdate{color:var(--mute);font-size:12px;margin-top:4px;font-weight:500}
@@ -25,12 +26,25 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .next .n small{display:block;font-weight:400;color:var(--mute);font-size:11px}
 .pill{text-decoration:none;border:0;border-radius:999px;padding:5px 11px;background:var(--acc);color:#fff;font-size:12px;font-weight:600;text-shadow:none}
 .wl{max-height:300px;overflow:auto;margin:0 -4px;padding:0 4px;scrollbar-width:thin}
+body.pop .wl{max-height:420px}
 .wl h4{margin:6px 0 2px;font-size:11px;font-weight:600;color:var(--mute)}
 .wt{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px;animation:fi .28s ease both}
 .wt:last-child{border-bottom:0}
 .ck{appearance:none;flex:none;width:18px;height:18px;margin:1px 0 0;border-radius:50%;border:1.8px solid var(--mute);cursor:pointer;display:grid;place-items:center;transition:background .15s,border-color .15s}
 .ck:checked{background:var(--acc);border-color:var(--acc)}.ck:checked::after{content:"";width:4px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
 .wt label{flex:1;cursor:pointer}.wt.done label{color:var(--mute);text-decoration:line-through}
+.wt.gone label{color:var(--mute)}.wt.gone label s{text-decoration:line-through}
+.wt .lbl{font-size:11px;color:var(--acc);margin-left:6px;white-space:nowrap;text-decoration:none}
+.acts{display:flex;gap:2px;opacity:0;transition:opacity .15s;flex:none}
+.wt:hover .acts,.wt:focus-within .acts,body.pop .acts{opacity:1}
+.acts button{width:24px;height:24px;border:0;border-radius:7px;background:none;color:var(--mute);display:grid;place-items:center;padding:0}
+.acts button:hover{background:var(--chip);color:#fff}
+.acts svg.i{width:14px;height:14px}
+.undo{border:0;background:none;color:var(--acc);font-size:11px;padding:0 2px;flex:none;text-shadow:inherit}
+.mv{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px 0 8px 26px;border-bottom:1px solid var(--line);animation:fi .2s ease both}
+.mv button{border:1px solid var(--edge);background:var(--chip);border-radius:999px;padding:3px 10px;font-size:12px}
+.mv button.cx{border:0;background:none;color:var(--mute)}
+.mv input{font:inherit;font-size:12px;color:#fff;background:var(--chip);border:1px solid var(--edge);border-radius:999px;padding:2px 8px;color-scheme:dark;user-select:text}
 .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:6px;vertical-align:2px}
 .more{border:0;background:none;color:var(--mute);font-size:12px;padding:4px 0;text-shadow:inherit}
 .note{color:var(--mute);font-size:13px;margin:6px 0}
@@ -39,7 +53,7 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .qa input::placeholder{color:var(--mute)}
 .round{width:30px;height:30px;border-radius:50%;border:0;display:grid;place-items:center;flex:none;background:var(--acc);color:#fff}
 .wbar{display:flex;justify-content:space-between;align-items:center;gap:8px;height:30px;opacity:0;transition:opacity .25s}
-#W:hover .wbar,#W:focus-within .wbar{opacity:1}
+#W:hover .wbar,#W:focus-within .wbar,body.pop .wbar{opacity:1}
 .wbar .g{display:flex;gap:6px}
 .ghostb{width:30px;height:30px;border-radius:50%;border:1px solid var(--edge);background:var(--chip);display:grid;place-items:center}
 .ghostb.on{color:var(--acc);border-color:var(--acc)}
@@ -50,6 +64,8 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .set label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
 .set input{font:inherit;font-size:13px;color:#fff;background:var(--chip);border:1px solid var(--edge);border-radius:10px;padding:7px 10px;user-select:text}
 .set p{margin:0;font-size:12px;color:var(--mute)}
+.set details summary{cursor:pointer;font-size:12px;color:var(--mute)}
+.set details[open]{display:flex;flex-direction:column;gap:8px}
 .btn{border:0;border-radius:11px;padding:8px 14px;background:var(--acc);color:#fff;font-weight:600;text-shadow:none}
 .btn.ghost{background:var(--chip);border:1px solid var(--edge)}
 .err{color:#ffb4a3;font-size:12px}
@@ -57,6 +73,11 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .chip button{border:0;background:none;color:var(--mute);font-size:16px;padding:0 4px}
 .pr{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;background:none;text-align:left;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px;text-shadow:inherit}
 .pr span:last-child{color:var(--mute);font-variant-numeric:tabular-nums}
+.popc{border-radius:14px;padding:10px 12px;background:rgba(255,107,77,.14);border:1px solid rgba(255,107,77,.4);animation:fi .28s ease both}
+.popc b{display:block;font-size:13px;margin-bottom:3px}
+.popc p{margin:0;font-size:12.5px;color:rgba(255,255,255,.86);white-space:pre-wrap;max-height:132px;overflow:auto}
+.popc .row{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
+.popc .btn{padding:6px 12px;font-size:12px}
 @keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -69,6 +90,7 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stro
   </div>
 
   <div id="main">
+    <div class="popc" id="popc" hidden></div>
     <div class="chip" id="filt" hidden></div>
     <div class="next" id="next" hidden></div>
     <div class="wl" id="list"></div>
@@ -76,10 +98,14 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stro
   </div>
 
   <form class="set" id="settings" hidden>
-    <p>Connect the private GitHub repo that holds your Today data. The token stays on this laptop.</p>
-    <label>GitHub username <input id="sOwner" autocomplete="off" spellcheck="false"></label>
-    <label>Repository name <input id="sRepo" autocomplete="off" spellcheck="false" placeholder="today-widget"></label>
-    <label>Fine-grained token (Contents: read and write, this repo only) <input id="sToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+    <p>Connect your Daily Setup hub (the Google Sheet's Web app). The key stays on this laptop.</p>
+    <label>Web app URL <input id="sUrl" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
+    <label>Key <input id="sKey" type="password" autocomplete="off" spellcheck="false"></label>
+    <details id="sGh"><summary>Widget updates from GitHub (optional)</summary>
+      <label>GitHub username <input id="sOwner" autocomplete="off" spellcheck="false"></label>
+      <label>Repository name <input id="sRepo" autocomplete="off" spellcheck="false" placeholder="today-widget"></label>
+      <label>Fine-grained token <input id="sToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+    </details>
     <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn ghost" id="sCancel">Cancel</button><button class="btn" type="submit">Connect</button></div>
     <div class="err" id="sErr"></div>
   </form>
@@ -94,7 +120,7 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stro
     </div>
     <span class="st" id="st"></span>
     <div class="g">
-      <a class="ghostb" id="fullB" href="https://claude.ai/artifact/HGQdrwkGdgDDhJ3HRcgra1" target="_blank" rel="noopener" title="Open Daily Setup" aria-label="Open Daily Setup" style="color:inherit"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></a>
+      <button class="ghostb" id="fullB" title="Open Daily Setup" aria-label="Open Daily Setup"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>
       <button class="ghostb" id="closeB" title="Close the day" aria-label="Close the day"><svg class="i" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></svg></button>
       <button class="ghostb" id="hideB" title="Hide (tray icon brings it back)" aria-label="Hide"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
     </div>
@@ -107,80 +133,138 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-const b64e=s=>btoa(unescape(encodeURIComponent(s)));
-const b64d=s=>decodeURIComponent(escape(atob(String(s).replace(/\s/g,''))));
+const parse=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const shift=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
 const safeUrl=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
 const toMin=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?(+m[1])*60+(+m[2]):null};
 const ft=e=>e.focus?String(e.title||'').replace(/^focus\s*[:·-]\s*/i,''):e.title;
+const clone=o=>JSON.parse(JSON.stringify(o));
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const dayName=s=>parse(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
 
-let cfg={branch:'main'},today=ymd(new Date()),day=null,chk=empty(),projects=[],showAll=false,lastSync=0,err='',filter='',showProj=false;
-function empty(){return {done:{},extra:[],notes:'',closedAt:null}}
+let cfg={},today=ymd(new Date()),day=null,chk=empty(),projects=[],settings={},showAll=false,lastSync=0,err='',filter='',showProj=false,movePick='',pop=null;
+function empty(){return {done:{},extra:[],notes:'',closedAt:null,moved:{},dropped:{}}}
+function norm(c){const o={...empty(),...(c||{})};o.done={...(o.done||{})};o.moved={...(o.moved||{})};o.dropped={...(o.dropped||{})};
+  const seen=new Set();o.extra=(Array.isArray(o.extra)?o.extra:[]).filter(x=>x&&x.id&&!seen.has(x.id)&&seen.add(x.id));o.notes=o.notes||'';o.closedAt=o.closedAt||null;return o}
+const ckPath=d=>'checks/'+(d||today);
 
-/* ---------- GitHub contents store ---------- */
-const store={};
-async function load(path,force){
-  const s=store[path];
-  const r=await window.today.gh({apiPath:'contents/'+path+'?ref='+encodeURIComponent(cfg.branch||'main'),etag:force?null:s?.etag});
-  if(r.status===304)return s?.data??null;
-  if(r.status===404){store[path]={sha:null,etag:null,data:null};return null}
-  if(r.status===200&&r.json?.content!==undefined){const data=JSON.parse(b64d(r.json.content)||'null');store[path]={sha:r.json.sha,etag:r.etag,data};return data}
-  throw new Error(r.error||('GitHub '+r.status+(r.json?.message?': '+r.json.message:'')));
+/* ---------- the Google Sheet hub (through the main process, which holds the key) ---------- */
+const docs={};
+async function getDocs(paths){
+  const r=await window.today.hub({op:'get',paths});
+  if(!r||!r.ok)throw new Error(r?.error==='bad-key'?'Hub key not accepted':r?.error==='not-configured'?'Not connected':(r?.error||'Hub error'));
+  for(const p of paths){const d=r.docs?.[p];docs[p]=d?{data:d.data,rev:d.rev}:{data:null,rev:0}}
 }
-/* checks are written as a queue of small operations re-applied on top of the latest remote copy */
-let ops=[],flushing=false;
-function op(fn){fn(chk);ops.push(fn);render();flush()}
-async function flush(){
-  if(flushing||!ops.length)return;flushing=true;
-  const path='data/checks/'+today+'.json';
+/* edits are small functions queued per document and re-applied on top of the latest copy, so two devices never undo each other */
+const queues={},flushing={};
+function edit(path,fn){
+  (queues[path]??=[]).push(fn);
+  if(path===ckPath()){fn(chk);chk=norm(chk)}
+  render();flush(path);
+}
+async function flush(path){
+  if(flushing[path]||!queues[path]?.length)return;flushing[path]=true;
   try{
-    for(let attempt=0;attempt<4&&ops.length;attempt++){
-      const pending=ops.slice();
-      const base=attempt===0&&store[path]?.data!==undefined?(store[path].data||empty()):(await load(path,true)||empty());
-      let next=JSON.parse(JSON.stringify({...empty(),...base}));pending.forEach(f=>f(next));
-      const body={message:'widget: update '+today,content:b64e(JSON.stringify(next,null,2)),branch:cfg.branch||'main'};
-      if(store[path]?.sha)body.sha=store[path].sha;
-      const r=await window.today.gh({method:'PUT',apiPath:'contents/'+path,body});
-      if(r.status===200||r.status===201){store[path]={sha:r.json.content.sha,etag:null,data:next};ops=ops.slice(pending.length);if(!ops.length)chk=next;err='';lastSync=Date.now();break}
-      if(r.status!==409&&r.status!==422){err=r.status===404||r.status===403?'Not saved: check repo name/token in settings':r.status===401?'Not saved: token expired or wrong':'Could not save ('+r.status+')';break}
+    for(let attempt=0;attempt<5&&queues[path].length;attempt++){
+      if(attempt>0||!docs[path])await getDocs([path]);
+      const pending=queues[path].slice();
+      const next=norm(clone(docs[path].data||{}));pending.forEach(f=>f(next));
+      const r=await window.today.hub({op:'put',docs:[{path,data:norm(next),rev:docs[path].rev}]});
+      const res=r?.results?.[0];
+      if(r?.ok&&res?.ok){docs[path]={data:norm(next),rev:res.rev};queues[path]=queues[path].slice(pending.length);if(path===ckPath()&&!queues[path].length)chk=norm(next);err='';lastSync=Date.now();break}
+      if(res?.conflict){docs[path]={data:res.data,rev:res.rev};continue}
+      err=r?.error==='offline'?'Offline, will retry':'Not saved: '+(r?.error||res?.error||'hub error');break;
     }
   }catch(e){err='Offline, will retry';console.error(e)}
-  flushing=false;render();
-  if(ops.length)setTimeout(flush,15000);
+  flushing[path]=false;render();
+  if(queues[path]?.length)setTimeout(()=>flush(path),15000);
 }
 async function sync(force){
-  if(!cfg.owner||!cfg.hasToken){showSettings(true);return}
-  today=ymd(new Date());
+  if(!cfg.hasHub){showSettings(true);return}
+  if(ymd(new Date())!==today){today=ymd(new Date());chk=empty();day=null;pop=null;window.today.popup(false)}
+  const p=['days/'+today,ckPath(),'config/projects','config/settings'];
   try{
-    const [d,c,p]=await Promise.all([load('data/days/'+today+'.json',force),load('data/checks/'+today+'.json',force),load('data/projects.json',force)]);
-    day=d;if(!ops.length&&!typing)chk={...empty(),...(c||{})};projects=Array.isArray(p?.projects)?p.projects:[];
+    await getDocs(p);
+    day=docs[p[0]].data;
+    if(!queues[ckPath()]?.length&&!typing)chk=norm(docs[ckPath()].data);
+    projects=Array.isArray(docs['config/projects'].data?.projects)?docs['config/projects'].data.projects:[];
+    settings=docs['config/settings'].data||{};
     err='';lastSync=Date.now();
   }catch(e){err=String(e.message||e).slice(0,80)}
-  render();
+  render();checkPopup();
 }
 
-/* ---------- render ---------- */
-/* only touch the DOM and the window size when something actually changed, so the
-   20-second clock tick does not replay the fade-in on every row or nudge the window */
-const setHTML=(el,h)=>{if(el.__h!==h){el.__h=h;el.innerHTML=h}};
-let lastH=0;
-const fitWin=()=>requestAnimationFrame(()=>{const h=Math.ceil($('#W').getBoundingClientRect().height)+16;if(Math.abs(h-lastH)>1){lastH=h;window.today.resize(h)}});
+/* ---------- tasks ---------- */
 const pname=id=>projects.find(p=>p.id===id)?.name||'';
 function tasks(){
   const base=Array.isArray(day?.tasks)?day.tasks:[];
-  return [...base.map(t=>({...t,done:!!chk.done?.[t.id]})),...(chk.extra||[]).map(t=>({...t,done:!!t.done,extra:true}))];
+  return [...base.map(t=>({...t})),...chk.extra.map(t=>({...t,extra:true}))].map(t=>({...t,done:t.extra?!!t.done:!!chk.done[t.id],moved:chk.moved[t.id]||'',dropped:!!chk.dropped[t.id]}));
 }
+const live=t=>!t.moved&&!t.dropped;
+function setDone(id,x,on){edit(ckPath(),k=>{if(x)k.extra=k.extra.map(t=>t.id===id?{...t,done:on}:t);else{if(on)k.done[id]=true;else delete k.done[id]}})}
+function moveTask(id,to){
+  const t=tasks().find(x=>x.id===id);if(!t||!to||to===today)return;
+  const copy={id:'m-'+id,text:t.text,done:false,source:'carry',from:today};if(t.project)copy.project=t.project;if(t.important)copy.important=true;
+  edit(ckPath(),k=>{k.moved[id]=to;delete k.dropped[id];delete k.done[id];if(t.extra)k.extra=k.extra.map(x=>x.id===id?{...x,done:false}:x)});
+  edit(ckPath(to),k=>{if(!k.extra.some(x=>x.id===copy.id))k.extra.push(copy)});
+  movePick='';flashMsg('Moved to '+dayName(to));
+}
+function dropTask(id){edit(ckPath(),k=>{k.dropped[id]=true;delete k.moved[id]});flashMsg('Cancelled')}
+function undoTask(id){
+  const to=chk.moved[id];
+  edit(ckPath(),k=>{delete k.moved[id];delete k.dropped[id]});
+  if(to)edit(ckPath(to),k=>{k.extra=k.extra.filter(x=>x.id!=='m-'+id)});
+}
+let flashT=null;function flashMsg(t){err='';$('#st').textContent=t;clearTimeout(flashT);flashT=setTimeout(()=>{flashT=null;render()},1800)}
+
+/* ---------- check-in pop-ups at the times in config/settings ---------- */
+const SLOT_DEF={morning:'07:55',midday:'14:05',evening:'20:05',night:'22:00'};
+function slots(){const p=settings.popups||{};return Object.keys(SLOT_DEF).map(k=>({k,at:typeof p[k]==='string'?p[k]:SLOT_DEF[k],off:p[k]===false||p.enabled===false}))}
+function checkPopup(){
+  if(pop||!lastSync||!cfg.hasHub)return;
+  const now=new Date(),mins=now.getHours()*60+now.getMinutes();
+  for(const s of slots()){
+    const start=toMin(s.at);if(s.off||start===null||mins<start||mins>start+120)continue;
+    const key='pop-'+today+'-'+s.k;if(ls.get(key))continue;
+    if(s.k==='morning'&&!String(day?.brief?.generatedAt||'').startsWith(today)&&mins<start+60)continue;
+    if(s.k==='night'&&chk.closedAt)continue;
+    ls.set(key,'1');openPopup(s.k);return;
+  }
+}
+function openPopup(k){
+  const open=tasks().filter(t=>live(t)&&!t.done).length;
+  const P={
+    morning:{t:'Good morning',x:day?.brief?.summary||'Here is today. Tick, move or cancel anything, or add what is missing.',ph:'Add a task for today…'},
+    midday:{t:'Midday check-in',x:`${open} task${open===1?'':'s'} still open. Anything new to add for today or the coming days?`,ph:'Add anything new…'},
+    evening:{t:'Evening check-in',x:day?.evening?.summary||`${open} task${open===1?'':'s'} still open. Finish what you can, or move it to another day.`,ph:'Add a follow-up…'},
+    night:{t:'Night check-in',x:`${open} left. Tick what is done, move the rest to the day you intend, cancel what no longer matters, then close the day.`,ph:'Add a task for tomorrow…'}
+  }[k];
+  pop={k,...P};showAll=true;showProj=false;filter='';
+  document.body.classList.add('pop');window.today.popup(true);render();
+  setTimeout(()=>{$('#addT').placeholder=pop?.ph||'Add a task…'},0);
+}
+function closePopup(){pop=null;showAll=false;document.body.classList.remove('pop');$('#addT').placeholder='Add a task…';window.today.popup(false);render()}
+
+/* ---------- render ---------- */
+/* only touch the DOM and the window size when something actually changed */
+const setHTML=(el,h)=>{if(el.__h!==h){el.__h=h;el.innerHTML=h}};
+let lastH=0;
+const fitWin=()=>requestAnimationFrame(()=>{const h=Math.ceil($('#W').getBoundingClientRect().height)+16;if(Math.abs(h-lastH)>1){lastH=h;window.today.resize(h)}});
+const I={mv:'<svg class="i" viewBox="0 0 24 24"><path d="M5 12h12M13 6l6 6-6 6"/></svg>',x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
 function render(){
   const now=new Date();
   $('#clock').textContent=pad(now.getHours())+':'+pad(now.getMinutes());
   $('#date').textContent=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'});
-  const ts=tasks(),n=ts.filter(t=>t.done).length,C=169.6;
+  const all=tasks(),ts=all.filter(live),n=ts.filter(t=>t.done).length,C=169.6;
   $('#ring').setAttribute('stroke-dashoffset',ts.length?C*(1-n/ts.length):C);
   $('#ringT').textContent=`${n}/${ts.length}`;
+  const pc=$('#popc');
+  if(pop){pc.hidden=false;setHTML(pc,`<b>${esc(pop.t)}</b><p>${esc(pop.x)}</p><div class="row">${pop.k==='night'&&!chk.closedAt?'<button class="btn" id="popClose">Close the day</button>':''}<button class="btn ghost" id="popOk">Done</button></div>`)}else pc.hidden=true;
   const sc=Array.isArray(day?.brief?.schedule)?day.brief.schedule:[];
   const mins=now.getHours()*60+now.getMinutes();
   const nx=sc.map(e=>({...e,m:toMin(e.time)})).filter(e=>e.m!==null&&e.m+30>=mins).sort((a,b)=>a.m-b.m)[0];
   const nb=$('#next');
-  if(nx){const d=nx.m-mins,u=safeUrl(nx.link);nb.hidden=false;
+  if(nx&&!pop){const d=nx.m-mins,u=safeUrl(nx.link);nb.hidden=false;
     setHTML(nb,`<span class="t">${esc(nx.time)}</span><span class="n">${nx.focus?'Focus · ':''}${esc(ft(nx))}<small>${d>0?(d>=60?`in ${Math.floor(d/60)}h ${d%60}m`:`in ${d} min`):'now'}${nx.place?' · '+esc(nx.place):''}</small></span>${u?`<a class="pill" href="${esc(u)}" target="_blank">Join</a>`:''}`)}
   else nb.hidden=true;
   const fb=$('#filt');
@@ -189,41 +273,58 @@ function render(){
     const act=projects.filter(p=>!p.archived);
     const cnt=id=>ts.filter(t=>!t.done&&t.project===id).length;
     setHTML($('#list'),`<button class="pr" data-p=""><span>All tasks</span><span>${ts.filter(t=>!t.done).length}</span></button>`+act.map(p=>`<button class="pr" data-p="${esc(p.id)}"><span>${esc(p.name)}</span><span>${cnt(p.id)}</span></button>`).join('')+(act.length?'':'<p class="note">No projects yet. Add them in Daily Setup.</p>'));
-    $('#projB').classList.add('on');
-    fitWin();
-    return;
+    $('#projB').classList.add('on');fitWin();return;
   }
   $('#projB').classList.toggle('on',!!filter);
-  const shown=filter?ts.filter(t=>t.project===filter):ts;
-  const open=shown.filter(t=>!t.done).sort((a,b)=>(b.important?1:0)-(a.important?1:0)),done=shown.filter(t=>t.done);
+  const shown=filter?all.filter(t=>t.project===filter):all;
+  const open=shown.filter(t=>live(t)&&!t.done).sort((a,b)=>(b.important?1:0)-(a.important?1:0));
+  const closed=shown.filter(t=>t.done||!live(t));
   const lim=showAll?99:5;
   let h='';
-  if(!cfg.owner||!cfg.hasToken)h='<p class="note">Not connected yet.</p>';
+  if(!cfg.hasHub)h='<p class="note">Not connected yet.</p>';
   else if(!lastSync&&!err)h='<p class="note">Loading…</p>';
-  else if(!ts.length)h='<p class="note">Nothing yet. Add something below, or wait for the 07:47 brief.</p>';
+  else if(!ts.length)h='<p class="note">Nothing yet. Add something below, or wait for the morning brief.</p>';
   else if(!open.length)h=`<p class="note">All ${ts.length} done. Nice work.</p>`;
-  h+=open.slice(0,lim).map(t=>row(t)).join('');
+  h+=open.slice(0,lim).map(row).join('');
   if(open.length>lim)h+=`<button class="more" id="more">+${open.length-lim} more</button>`;
-  else if(done.length)h+=`<button class="more" id="more">${showAll?'Hide done':'Show done ('+done.length+')'}</button>`;
-  if(showAll&&done.length)h+='<h4>Done</h4>'+done.map(t=>row(t)).join('');
+  else if(closed.length&&!pop)h+=`<button class="more" id="more">${showAll?'Hide done':'Show done ('+closed.length+')'}</button>`;
+  if(showAll&&closed.length)h+='<h4>Done, moved or cancelled</h4>'+closed.map(row).join('');
   setHTML($('#list'),h);
   if(document.activeElement!==$('#note'))$('#note').value=chk.notes||'';
   $('#closeB').classList.toggle('on',!!chk.closedAt);
   const ago=lastSync?Math.round((Date.now()-lastSync)/60000):null;
-  $('#st').textContent=err||(ops.length?'Saving…':ago===null?'':ago<1?'Synced just now':`Synced ${ago} min ago`);
+  if(!flashT)$('#st').textContent=err||(Object.values(queues).some(q=>q.length)?'Saving…':ago===null?'':ago<1?'Synced just now':`Synced ${ago} min ago`);
   fitWin();
 }
 function row(t){
-  return `<div class="wt${t.done?' done':''}"><input class="ck" type="checkbox" id="c_${esc(t.id)}" data-id="${esc(t.id)}" data-x="${t.extra?1:''}"${t.done?' checked':''}><label for="c_${esc(t.id)}" title="${esc([pname(t.project),t.detail].filter(Boolean).join(' · '))}">${t.important&&!t.done?'<span class="dot"></span>':''}${esc(t.text)}</label></div>`;
+  const tip=esc([pname(t.project),t.detail].filter(Boolean).join(' · '));
+  if(!live(t))return `<div class="wt gone"><span style="width:18px;flex:none"></span><label title="${tip}"><s>${esc(t.text)}</s><span class="lbl">${t.dropped?'Cancelled':'→ '+esc(dayName(t.moved))}</span></label><button class="undo" data-undo="${esc(t.id)}">Undo</button></div>`;
+  const r=`<div class="wt${t.done?' done':''}"><input class="ck" type="checkbox" id="c_${esc(t.id)}" data-id="${esc(t.id)}" data-x="${t.extra?1:''}"${t.done?' checked':''}><label for="c_${esc(t.id)}" title="${tip}">${t.important&&!t.done?'<span class="dot"></span>':''}${esc(t.text)}</label>${t.done?'':`<span class="acts"><button data-mv="${esc(t.id)}" title="Move to another day" aria-label="Move to another day">${I.mv}</button><button data-dr="${esc(t.id)}" title="Cancel this task" aria-label="Cancel this task">${I.x}</button></span>`}</div>`;
+  if(movePick!==t.id)return r;
+  const nextMon=(()=>{const d=parse(today);d.setDate(d.getDate()+((8-d.getDay())%7||7));return ymd(d)})();
+  const opts=[[shift(today,1),'Tomorrow'],[shift(today,2),parse(shift(today,2)).toLocaleDateString('en-GB',{weekday:'short'})],[nextMon,'Next Mon']];
+  return r+`<div class="mv">${opts.map(([d,l])=>`<button data-to="${d}" data-for="${esc(t.id)}">${l}</button>`).join('')}<input type="date" min="${shift(today,1)}" data-for="${esc(t.id)}" aria-label="Pick a date"><button class="cx" data-cx="1">Cancel</button></div>`;
 }
 
 /* ---------- actions ---------- */
 $('#list').addEventListener('change',e=>{
-  const c=e.target.closest('input[data-id]');if(!c)return;
-  const id=c.dataset.id,x=!!c.dataset.x,on=c.checked;
-  setTimeout(()=>op(k=>{if(x)k.extra=(k.extra||[]).map(t=>t.id===id?{...t,done:on}:t);else{k.done={...(k.done||{})};if(on)k.done[id]=true;else delete k.done[id]}}),180);
+  const c=e.target.closest('input[data-id]');
+  if(c){const id=c.dataset.id,x=!!c.dataset.x,on=c.checked;setTimeout(()=>setDone(id,x,on),180);return}
+  const d=e.target.closest('input[type=date][data-for]');if(d&&d.value)moveTask(d.dataset.for,d.value);
 });
-$('#list').addEventListener('click',e=>{if(e.target.closest('#more')){showAll=!showAll;render()}const p=e.target.closest('[data-p]');if(p){filter=p.dataset.p;showProj=false;render()}});
+$('#list').addEventListener('click',e=>{
+  if(e.target.closest('#more')){showAll=!showAll;render();return}
+  const p=e.target.closest('[data-p]');if(p){filter=p.dataset.p;showProj=false;render();return}
+  const mv=e.target.closest('[data-mv]');if(mv){movePick=movePick===mv.dataset.mv?'':mv.dataset.mv;render();return}
+  const dr=e.target.closest('[data-dr]');if(dr){dropTask(dr.dataset.dr);return}
+  const to=e.target.closest('[data-to]');if(to){moveTask(to.dataset.for,to.dataset.to);return}
+  if(e.target.closest('[data-cx]')){movePick='';render();return}
+  const u=e.target.closest('[data-undo]');if(u)undoTask(u.dataset.undo);
+});
+$('#popc').addEventListener('click',e=>{
+  if(e.target.closest('#popOk'))closePopup();
+  else if(e.target.closest('#popClose')){edit(ckPath(),k=>{k.closedAt=new Date().toISOString()});closePopup()}
+});
 $('#filt').addEventListener('click',e=>{if(e.target.closest('#clearF')){filter='';render()}});
 $('#projB').onclick=()=>{showProj=!showProj;render()};
 $('#add').addEventListener('submit',e=>{
@@ -232,31 +333,38 @@ $('#add').addEventListener('submit',e=>{
   text=text.replace(/(^|\s)#([\w-]+)/g,(m,s,tag)=>{const t=tag.toLowerCase().replace(/[^a-z0-9]/g,'');const hit=projects.find(p=>!p.archived&&(p.id===tag.toLowerCase()||p.name.toLowerCase().replace(/[^a-z0-9]+/g,'').startsWith(t)));if(hit&&!proj){proj=hit.id;return s}return m}).trim();
   if(!text)return;
   const t={id:'x'+Date.now().toString(36),text,done:false};if(proj)t.project=proj;
-  op(k=>{k.extra=[...(k.extra||[]),t]});
+  const target=pop?.k==='night'?shift(today,1):today;
+  edit(ckPath(target),k=>{if(!k.extra.some(x=>x.id===t.id))k.extra.push(t)});
+  if(target!==today)flashMsg('Added to tomorrow');
 });
 let typing=false,noteTimer=null;
-$('#note').addEventListener('input',()=>{typing=true;const v=$('#note').value;clearTimeout(noteTimer);noteTimer=setTimeout(()=>{typing=false;op(k=>{k.notes=v})},1200)});
+$('#note').addEventListener('input',()=>{typing=true;const v=$('#note').value;clearTimeout(noteTimer);noteTimer=setTimeout(()=>{typing=false;edit(ckPath(),k=>{k.notes=v})},1200)});
 $('#noteB').onclick=()=>{const on=$('#noteBox').classList.toggle('on');$('#noteB').classList.toggle('on',on);if(on)$('#note').focus();render()};
-$('#closeB').onclick=()=>{const v=chk.closedAt?null:new Date().toISOString();op(k=>{k.closedAt=v})};
-$('#hideB').onclick=()=>window.today.hide();
-$('#fullB').onclick=e=>{if(window.today.openPlanner){e.preventDefault();window.today.openPlanner()}};
+$('#closeB').onclick=()=>{const v=chk.closedAt?null:new Date().toISOString();edit(ckPath(),k=>{k.closedAt=v})};
+$('#hideB').onclick=()=>{if(pop)closePopup();window.today.hide()};
+$('#fullB').onclick=()=>window.today.openPlanner();
 $('#setB').onclick=()=>showSettings(true);
 
 function showSettings(on){
   $('#settings').hidden=!on;$('#main').hidden=on;$('#add').hidden=on;
-  if(on){$('#sOwner').value=cfg.owner||'';$('#sRepo').value=cfg.repo||'today-widget';$('#sToken').value='';$('#sToken').placeholder=cfg.hasToken?'(saved, leave blank to keep)':'github_pat_…';$('#sErr').textContent=''}
+  if(on){$('#sUrl').value=cfg.hubUrl||'';$('#sKey').value='';$('#sKey').placeholder=cfg.hasHub?'(saved, leave blank to keep)':'From the Sheet\'s "setup" tab';
+    $('#sOwner').value=cfg.owner||'';$('#sRepo').value=cfg.repo||'today-widget';$('#sToken').value='';$('#sToken').placeholder=cfg.hasToken?'(saved, leave blank to keep)':'github_pat_…';$('#sErr').textContent=''}
   render();
 }
-$('#sCancel').onclick=()=>{if(cfg.owner&&cfg.hasToken)showSettings(false)};
+$('#sCancel').onclick=()=>{if(cfg.hasHub)showSettings(false)};
 $('#settings').addEventListener('submit',async e=>{
   e.preventDefault();
+  const hubUrl=$('#sUrl').value.trim(),hubKey=$('#sKey').value.trim();
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(hubUrl)){$('#sErr').textContent='Paste the Web app URL that ends in /exec.';return}
+  if(!hubKey&&!cfg.hasHub){$('#sErr').textContent='Paste the key from the Sheet\'s "setup" tab.';return}
+  const c={hubUrl,hubKey};
   const owner=$('#sOwner').value.trim(),repo=$('#sRepo').value.trim(),token=$('#sToken').value.trim();
-  if(!owner||!repo||(!token&&!cfg.hasToken)){$('#sErr').textContent='Fill in all three fields.';return}
-  await window.today.setCfg({owner,repo,branch:'main',token});
-  $('#sToken').value='';
-  const r=await window.today.gh({apiPath:''});
-  if(r.status===200&&r.json?.permissions?.push!==false){cfg=await window.today.getCfg();showSettings(false);sync(true)}
-  else $('#sErr').textContent=r.status===401?'Token not accepted.':r.status===403?'Token has no access to this repo.':(r.status===404?'Repo not found, or the token is not allowed to open it. Check the repo name and the token\'s repository access.':'Could not reach the repo ('+r.status+').');
+  if(owner&&repo){c.owner=owner;c.repo=repo;c.branch='main';if(token)c.token=token}
+  await window.today.setCfg(c);
+  $('#sKey').value='';$('#sToken').value='';
+  const r=await window.today.hub({op:'ping'});
+  if(r?.ok){cfg=await window.today.getCfg();showSettings(false);sync(true)}
+  else $('#sErr').textContent=r?.error==='bad-key'?'The key was not accepted.':'Could not reach the hub: '+(r?.error||'unknown');
 });
 
 window.today.on('focus-add',()=>{showSettings(false);$('#addT').focus()});
@@ -267,9 +375,9 @@ window.addEventListener('focus',()=>sync(false));
 (async()=>{
   cfg=await window.today.getCfg();
   render();
-  if(!cfg.owner||!cfg.hasToken)showSettings(true);else sync(true);
-  setInterval(()=>sync(false),90000);
-  setInterval(()=>{if(ymd(new Date())!==today){chk=empty();day=null;sync(true)}else render()},20000);
+  if(!cfg.hasHub)showSettings(true);else sync(true);
+  setInterval(()=>sync(false),60000);
+  setInterval(()=>{if(ymd(new Date())!==today)sync(true);else{render();checkPopup()}},20000);
 })();
 }
 </script>

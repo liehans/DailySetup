@@ -4,6 +4,11 @@ const path = require('path');
 const fs = require('fs');
 
 const WIDTH = 340;
+const POPUP_WIDTH = 400;
+const WEB_URL = "https://liehans.github.io/DailySetup/";
+let width = WIDTH;
+let popupOn = false;
+let plannerWin = null;
 const MARGIN = 16;
 let win = null;
 let tray = null;
@@ -41,7 +46,7 @@ async function updateAndReload() { if (await checkForUpdate() && win) win.loadFi
 function place() {
   if (!win) return;
   const wa = screen.getPrimaryDisplay().workArea;
-  win.setBounds({ x: wa.x + wa.width - WIDTH - MARGIN, y: wa.y + MARGIN, width: WIDTH, height: Math.round(height) });
+  win.setBounds({ x: wa.x + wa.width - width - MARGIN, y: wa.y + MARGIN, width, height: Math.round(Math.min(height, wa.height - 2 * MARGIN)) });
 }
 
 function createWindow() {
@@ -58,7 +63,7 @@ function createWindow() {
     alwaysOnTop: cfg.onTop === true,
     hasShadow: false,
     show: false,
-    title: 'Today',
+    title: 'Daily Setup',
     icon: path.join(__dirname, 'assets', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
@@ -80,12 +85,13 @@ function showAndFocusAdd() {
 
 function buildTray() {
   tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'assets', 'tray.png')));
-  tray.setToolTip('Today');
+  tray.setToolTip('Daily Setup');
   const refresh = () => {
     const cfg = readCfg();
     const login = app.getLoginItemSettings().openAtLogin;
     tray.setContextMenu(Menu.buildFromTemplate([
       { label: 'Show widget', click: () => { win.show(); } },
+      { label: 'Open Daily Setup', click: openPlanner },
       { label: 'Quick add  (Alt+Shift+T)', click: showAndFocusAdd },
       { label: 'Refresh now', click: () => win.webContents.send('refresh') },
       { label: 'Check for updates', click: updateAndReload },
@@ -102,8 +108,39 @@ function buildTray() {
   tray.on('click', () => { if (win.isVisible()) win.hide(); else win.show(); });
 }
 
-ipcMain.handle('cfg:get', () => { const c = readCfg(); return { owner: c.owner || '', repo: c.repo || '', branch: c.branch || 'main', hasToken: !!c.token }; });
-ipcMain.handle('cfg:set', (_e, c) => { const cur = readCfg(); const next = { ...cur, owner: c.owner, repo: c.repo, branch: c.branch || 'main' }; if (c.token) next.token = c.token; writeCfg(next); setTimeout(updateAndReload, 3000); return true; });
+ipcMain.handle('cfg:get', () => { const c = readCfg(); return { owner: c.owner || '', repo: c.repo || '', branch: c.branch || 'main', hasToken: !!c.token, hubUrl: c.hubUrl || '', hasHub: !!(c.hubUrl && c.hubKey), webUrl: WEB_URL }; });
+ipcMain.handle('cfg:set', (_e, c) => {
+  const cur = readCfg(); const next = { ...cur };
+  if (c.owner !== undefined) { next.owner = c.owner; next.repo = c.repo; next.branch = c.branch || 'main'; }
+  if (c.token) next.token = c.token;
+  if (c.hubUrl !== undefined) next.hubUrl = String(c.hubUrl).trim();
+  if (c.hubKey) next.hubKey = String(c.hubKey).trim();
+  writeCfg(next); setTimeout(updateAndReload, 3000); return true;
+});
+// The Google Sheet hub. The key stays in this process; the screen only asks for documents.
+ipcMain.handle('hub', async (_e, req) => {
+  const c = readCfg();
+  if (!c.hubUrl || !c.hubKey) return { ok: false, error: 'not-configured' };
+  if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(c.hubUrl)) return { ok: false, error: 'bad-url' };
+  try {
+    let r;
+    if (req.op === 'put') {
+      r = await fetch(c.hubUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ k: c.hubKey, op: 'put', by: 'windows', docs: req.docs || [] }), redirect: 'follow' });
+    } else {
+      const q = new URLSearchParams({ k: c.hubKey, op: req.op || 'get', paths: (req.paths || []).join(','), prefix: req.prefix || '' });
+      r = await fetch(c.hubUrl + (c.hubUrl.includes('?') ? '&' : '?') + q.toString(), { redirect: 'follow' });
+    }
+    const text = await r.text();
+    try { return JSON.parse(text); } catch { return { ok: false, error: 'HTTP ' + r.status + (text.trim().startsWith('<') ? ' (not the Web app URL, or not deployed for Anyone)' : '') }; }
+  } catch (err) { return { ok: false, error: 'offline' }; }
+});
+// Check-in pop-ups: bring the widget forward, wider, above other windows, until dismissed.
+ipcMain.on('popup', (_e, on) => {
+  if (!win) return;
+  popupOn = !!on; width = popupOn ? POPUP_WIDTH : WIDTH;
+  if (popupOn) { win.setAlwaysOnTop(true, 'floating'); place(); win.show(); win.focus(); }
+  else { win.setAlwaysOnTop(readCfg().onTop === true); place(); }
+});
 // The token never leaves the main process except as an Authorization header built here.
 ipcMain.handle('gh', async (_e, { method, apiPath, body, etag }) => {
   const c = readCfg();
@@ -119,21 +156,21 @@ ipcMain.handle('gh', async (_e, { method, apiPath, body, etag }) => {
     return { status: r.status, etag: r.headers.get('etag'), json };
   } catch (err) { return { status: 0, error: String(err) }; }
 });
-// Open the Daily Setup planner as its installed Claude desktop app; fall back to the web page.
-const PLANNER_APP_ID = '62f9939dfc1aed04226e88a98e9fb775';
-const PLANNER_URL = 'https://claude.ai/artifact/HGQdrwkGdgDDhJ3HRcgra1';
-ipcMain.on('open-planner', () => {
-  const exe = path.join(process.env.LOCALAPPDATA || '', 'Microsoft', 'WindowsApps', 'Claude_pzs8sxrjxfjjc', 'claude-desktop.exe');
-  if (process.platform === 'win32' && fs.existsSync(exe)) {
-    try {
-      const p = require('child_process').spawn(exe, ['--artifact-app=' + PLANNER_APP_ID], { detached: true, stdio: 'ignore' });
-      p.on('error', () => shell.openExternal(PLANNER_URL));
-      p.unref();
-      return;
-    } catch {}
-  }
-  shell.openExternal(PLANNER_URL);
-});
+// Open the full Daily Setup (web app) in its own normal, resizable window.
+function openPlanner() {
+  if (plannerWin && !plannerWin.isDestroyed()) { plannerWin.show(); plannerWin.focus(); return; }
+  const c = readCfg();
+  plannerWin = new BrowserWindow({
+    width: 1000, height: 860, minWidth: 360, minHeight: 460, title: 'Daily Setup', autoHideMenuBar: true,
+    backgroundColor: '#111114', icon: path.join(__dirname, 'assets', 'icon.png'),
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, partition: 'persist:dailysetup' }
+  });
+  const hash = c.hubUrl && c.hubKey ? '#hub=' + encodeURIComponent(c.hubUrl) + '&k=' + encodeURIComponent(c.hubKey) : '';
+  plannerWin.loadURL(WEB_URL + hash);
+  plannerWin.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  plannerWin.on('closed', () => { plannerWin = null; win && win.webContents.send('refresh'); });
+}
+ipcMain.on('open-planner', openPlanner);
 ipcMain.on('resize', (_e, h) => { height = Math.max(160, Math.min(760, h)); place(); });
 ipcMain.on('hide', () => win && win.hide());
 
